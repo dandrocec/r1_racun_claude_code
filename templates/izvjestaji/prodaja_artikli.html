@@ -1,0 +1,98 @@
+{% extends 'base_print.html' %}
+{% block title %}Izvještaj prodaje po artiklima{% endblock %}
+{% block content %}
+
+<div class="report-header">
+    <div class="row align-items-end">
+        <div class="col">
+            <h3 class="mb-1"><i class="bi bi-box-seam-fill text-success me-2"></i>Izvještaj prodaje po artiklima</h3>
+            <div class="report-meta">
+                Datum generiranja: <strong>{{ danas }}</strong> &nbsp;|&nbsp;
+                Broj artikala: <strong>{{ artikli|length }}</strong> &nbsp;|&nbsp;
+                Ukupan prihod:
+                <strong class="text-success">{{ "%.2f"|format(ukupno_prihod) }} €</strong>
+            </div>
+        </div>
+        <div class="col-auto text-end">
+            <div class="fw-bold fs-5">R1 Račun sustav</div>
+            <div class="text-muted small">Sustav fakturiranja</div>
+        </div>
+    </div>
+</div>
+
+{% if not artikli %}
+<div class="alert alert-info">Nema podataka za prikaz.</div>
+{% else %}
+
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Naziv artikla</th>
+            <th>Vrsta</th>
+            <th>Jed. mjere</th>
+            <th class="text-end">Jed. cijena (€)</th>
+            <th class="text-end">Ukupno prodano</th>
+            <th class="text-end">Prihod (€)</th>
+            <th class="text-end">Br. računa</th>
+            <th class="text-end">Udio</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for a in artikli %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ a.naziv }}</strong></td>
+            <td>
+                {% if a.vrsta_artikla %}
+                <span class="badge bg-secondary">{{ a.vrsta_artikla }}</span>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+            </td>
+            <td>{{ a.naziv_jedinice_mjere }}</td>
+            <td class="text-end">{{ "%.2f"|format(a.jedinicna_cijena) }}</td>
+            <td class="text-end">{{ "%.2f"|format(a.ukupna_kolicina) }}</td>
+            <td class="text-end">{{ "%.2f"|format(a.ukupan_prihod) }}</td>
+            <td class="text-end">{{ a.broj_racuna }}</td>
+            <td class="text-end">
+                {{ "%.1f"|format(a.ukupan_prihod / ukupno_prihod * 100 if ukupno_prihod > 0 else 0) }}%
+            </td>
+        </tr>
+        {% endfor %}
+        <tr class="table-total">
+            <td colspan="6" class="text-end">UKUPAN PRIHOD:</td>
+            <td class="text-end">{{ "%.2f"|format(ukupno_prihod) }}</td>
+            <td></td>
+            <td class="text-end">100%</td>
+        </tr>
+    </tbody>
+</table>
+
+{% set vrste = {} %}
+{% for a in artikli %}
+    {% set vrsta = a.vrsta_artikla if a.vrsta_artikla else 'Ostalo' %}
+    {# Grupiranje po vrsti - prikazujemo rekapitulaciju #}
+{% endfor %}
+
+<div class="mt-4 p-3 border border-success rounded">
+    <h6 class="text-success mb-3"><i class="bi bi-bar-chart me-1"></i>Rangiranje artikala po prihodu</h6>
+    <div class="row">
+        {% for a in artikli %}
+        {% if a.ukupan_prihod > 0 %}
+        <div class="col-md-6 mb-1">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small">{{ loop.index }}. {{ a.naziv }}</span>
+                <span class="small fw-bold">{{ "%.2f"|format(a.ukupan_prihod) }} €</span>
+            </div>
+            <div class="progress" style="height: 6px;">
+                <div class="progress-bar bg-success" style="width: {{ (a.ukupan_prihod / ukupno_prihod * 100)|round(1) if ukupno_prihod > 0 else 0 }}%"></div>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}

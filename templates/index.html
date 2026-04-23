@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Početna{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-house me-2"></i>Pregled sustava</h2>
+
+<div class="row g-4 mb-5">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm text-center p-3">
+            <div class="fs-1 text-primary"><i class="bi bi-file-earmark-text"></i></div>
+            <div class="fs-2 fw-bold">{{ stats.racuni }}</div>
+            <div class="text-muted small">Računi</div>
+            <a href="/racuni" class="stretched-link"></a>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm text-center p-3">
+            <div class="fs-1 text-success"><i class="bi bi-people"></i></div>
+            <div class="fs-2 fw-bold">{{ stats.kupci }}</div>
+            <div class="text-muted small">Kupci</div>
+            <a href="/kupci" class="stretched-link"></a>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm text-center p-3">
+            <div class="fs-1 text-info"><i class="bi bi-person-badge"></i></div>
+            <div class="fs-2 fw-bold">{{ stats.zaposlenici }}</div>
+            <div class="text-muted small">Zaposlenici</div>
+            <a href="/zaposlenici" class="stretched-link"></a>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm text-center p-3">
+            <div class="fs-1 text-warning"><i class="bi bi-box-seam"></i></div>
+            <div class="fs-2 fw-bold">{{ stats.artikli }}</div>
+            <div class="text-muted small">Artikli</div>
+            <a href="/artikli" class="stretched-link"></a>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm text-center p-3">
+            <div class="fs-1 text-danger"><i class="bi bi-list-check"></i></div>
+            <div class="fs-2 fw-bold">{{ stats.stavke }}</div>
+            <div class="text-muted small">Stavke</div>
+            <a href="/racuni" class="stretched-link"></a>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm text-center p-3">
+            <div class="fs-1 text-secondary"><i class="bi bi-rulers"></i></div>
+            <div class="fs-2 fw-bold">{{ stats.jedinice }}</div>
+            <div class="text-muted small">Jed. mjere</div>
+            <a href="/jedinice" class="stretched-link"></a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white"><i class="bi bi-lightning me-2"></i>Brzi pristup</div>
+            <div class="list-group list-group-flush">
+                <a href="/racuni/novi" class="list-group-item list-group-item-action">
+                    <i class="bi bi-plus-circle text-primary me-2"></i>Novi račun
+                </a>
+                <a href="/kupci/novi" class="list-group-item list-group-item-action">
+                    <i class="bi bi-plus-circle text-success me-2"></i>Novi kupac
+                </a>
+                <a href="/artikli/novi" class="list-group-item list-group-item-action">
+                    <i class="bi bi-plus-circle text-warning me-2"></i>Novi artikl
+                </a>
+                <a href="/zaposlenici/novi" class="list-group-item list-group-item-action">
+                    <i class="bi bi-plus-circle text-info me-2"></i>Novi zaposlenik
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white"><i class="bi bi-info-circle me-2"></i>O aplikaciji</div>
+            <div class="card-body">
+                <p>Sustav za upravljanje <strong>R1 računima</strong> omogućuje:</p>
+                <ul class="mb-0">
+                    <li>Kreiranje i upravljanje računima</li>
+                    <li>Evidenciju kupaca i zaposlenika</li>
+                    <li>Upravljanje artiklima i cjenikom</li>
+                    <li>Dodavanje stavki na račune</li>
+                    <li>Automatski izračun ukupnih iznosa</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

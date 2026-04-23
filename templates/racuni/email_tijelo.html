@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head><meta charset="UTF-8">
+<style>
+  body { font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; }
+  .header { background: #0d6efd; color: white; padding: 20px 24px; border-radius: 8px 8px 0 0; }
+  .header h1 { margin: 0; font-size: 22px; }
+  .body { padding: 24px; background: #fff; border: 1px solid #dee2e6; border-top: none; }
+  table.info { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  table.info td { padding: 6px 10px; border-bottom: 1px solid #f1f3f5; font-size: 14px; }
+  table.info td:first-child { color: #6c757d; width: 40%; }
+  .total { background: #d1ecf1; padding: 12px 16px; border-radius: 6px; font-size: 18px;
+           font-weight: bold; color: #0d6efd; margin: 16px 0; }
+  .storno { background: #f8d7da; padding: 12px 16px; border-radius: 6px;
+            color: #842029; margin: 16px 0; }
+  .footer { padding: 16px 24px; background: #f8f9fa; border: 1px solid #dee2e6;
+            border-top: none; font-size: 12px; color: #6c757d;
+            border-radius: 0 0 8px 8px; text-align: center; }
+  .poruka { background: #f8f9fa; padding: 14px; border-left: 4px solid #0d6efd;
+            border-radius: 4px; margin: 16px 0; font-size: 14px; white-space: pre-line; }
+</style>
+</head>
+<body>
+<div class="header">
+    <h1>🧾 R1 Račun br. {{ racun.id_racuna }}</h1>
+    <div style="opacity:.8; font-size:14px; margin-top:4px">R1 Račun sustav — Sustav fakturiranja</div>
+</div>
+<div class="body">
+    <p>Poštovani,</p>
+    {% if poruka %}
+    <div class="poruka">{{ poruka }}</div>
+    {% else %}
+    <p>U privitku se nalazi R1 račun br. <strong>{{ racun.id_racuna }}</strong> za vašu evidenciju.</p>
+    {% endif %}
+
+    <table class="info">
+        <tr><td>Broj računa:</td><td><strong>#{{ racun.id_racuna }}</strong></td></tr>
+        <tr><td>Datum dospijeća:</td><td>{{ racun.datum_dospijeca }}</td></tr>
+        <tr><td>Kupac:</td><td>{{ racun.naziv_kupca }}</td></tr>
+        {% if racun.adresa %}<tr><td>Adresa:</td><td>{{ racun.adresa }}</td></tr>{% endif %}
+        <tr><td>Zaposlenik:</td><td>{{ racun.zaposlenik_ime }}</td></tr>
+    </table>
+
+    <div class="total">Ukupno za platiti: {{ "%.2f"|format(ukupno) }} €</div>
+
+    {% if racun.storniran %}
+    <div class="storno">
+        ⚠ Ovaj račun je <strong>storniran</strong> ({{ racun.datum_storna }})<br>
+        Razlog: {{ racun.razlog_storna }}
+    </div>
+    {% endif %}
+
+    <p style="font-size:13px; color:#6c757d">
+        Račun je generiran automatski. U slučaju pitanja, kontaktirajte nas.
+    </p>
+</div>
+<div class="footer">
+    R1 Račun sustav &nbsp;|&nbsp; Generirano {{ racun.datum_dospijeca }}
+</div>
+</body>
+</html>

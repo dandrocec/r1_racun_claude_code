@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Račun br. {{ racun.id_racuna }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4 flex-wrap gap-2">
+    <a href="/racuni" class="btn btn-outline-secondary me-1"><i class="bi bi-arrow-left"></i></a>
+    <h2 class="mb-0 me-2">
+        R1 Račun br. <span class="text-primary">{{ racun.id_racuna }}</span>
+    </h2>
+    {% if racun.storniran %}
+    <span class="badge bg-danger fs-6"><i class="bi bi-x-circle me-1"></i>STORNIRAN</span>
+    {% endif %}
+
+    <div class="ms-auto d-flex gap-2">
+        <a href="/racuni/{{ racun.id_racuna }}/email" class="btn btn-outline-primary">
+            <i class="bi bi-envelope me-1"></i>Pošalji e-mail
+        </a>
+        {% if not racun.storniran %}
+        <a href="/racuni/{{ racun.id_racuna }}/uredi" class="btn btn-outline-secondary">
+            <i class="bi bi-pencil me-1"></i>Uredi
+        </a>
+        <a href="/racuni/{{ racun.id_racuna }}/storno" class="btn btn-outline-danger">
+            <i class="bi bi-x-circle me-1"></i>Storniraj
+        </a>
+        {% endif %}
+        <form method="POST" action="/racuni/{{ racun.id_racuna }}/obrisi"
+              onsubmit="return potvrdiObrisanje('Račun br. {{ racun.id_racuna }} i sve stavke')">
+            <button class="btn btn-danger"><i class="bi bi-trash me-1"></i>Obriši</button>
+        </form>
+    </div>
+</div>
+
+{% if racun.storniran %}
+<div class="alert alert-danger d-flex gap-3 align-items-start mb-4">
+    <i class="bi bi-x-octagon-fill fs-4 flex-shrink-0"></i>
+    <div>
+        <div class="fw-bold mb-1">Ovaj račun je storniran</div>
+        <div><span class="text-muted">Datum storna:</span> <strong>{{ racun.datum_storna }}</strong></div>
+        <div><span class="text-muted">Razlog:</span> {{ racun.razlog_storna }}</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Zaglavlje računa -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header"><i class="bi bi-building me-2"></i>Kupac</div>
+            <div class="card-body">
+                <div class="fw-bold fs-5">{{ racun.naziv_kupca }}</div>
+                <div class="text-muted">{{ racun.adresa or '' }}</div>
+                <div class="mt-2"><code>{{ racun.broj_ziro_racuna or '' }}</code></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header"><i class="bi bi-info-circle me-2"></i>Podaci računa</div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm mb-0">
+                    <tr>
+                        <td class="text-muted">Datum dospijeća:</td>
+                        <td class="fw-semibold">{{ racun.datum_dospijeca }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Zaposlenik:</td>
+                        <td>{{ racun.zaposlenik_ime }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Ukupno:</td>
+                        <td class="fw-bold {% if racun.storniran %}text-danger text-decoration-line-through{% else %}text-success{% endif %} fs-5">
+                            {{ "%.2f"|format(ukupno) }} €
+                        </td>
+                    </tr>
+                    {% if racun.storniran %}
+                    <tr>
+                        <td class="text-muted">Status:</td>
+                        <td><span class="badge bg-danger">Storniran {{ racun.datum_storna }}</span></td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stavke računa -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0"><i class="bi bi-list-check me-2"></i>Stavke računa</h4>
+    {% if not racun.storniran %}
+    <a href="/racuni/{{ racun.id_racuna }}/stavke/nova" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Dodaj stavku
+    </a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 {% if racun.storniran %}text-muted{% endif %}">
+            <thead>
+                <tr>
+                    <th>Artikl</th>
+                    <th>Vrsta</th>
+                    <th class="text-end">Količina</th>
+                    <th>Jed.</th>
+                    <th class="text-end">Jed. cijena</th>
+                    <th class="text-end">Iznos</th>
+                    {% if not racun.storniran %}<th width="100" class="text-end">Akcije</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in stavke %}
+                <tr>
+                    <td class="fw-semibold">{{ s.naziv_artikla }}</td>
+                    <td><span class="badge bg-secondary badge-vrsta">{{ s.naziv_jedinice_mjere }}</span></td>
+                    <td class="text-end">{{ s.kolicina }}</td>
+                    <td class="text-muted small">{{ s.naziv_jedinice_mjere }}</td>
+                    <td class="text-end">{{ "%.2f"|format(s.jedinicna_cijena) }} €</td>
+                    <td class="text-end fw-bold {% if not racun.storniran %}text-primary{% endif %}">
+                        {{ "%.2f"|format(s.iznos) }} €
+                    </td>
+                    {% if not racun.storniran %}
+                    <td class="text-end">
+                        <a href="/racuni/{{ racun.id_racuna }}/stavke/{{ s.id_stavke }}/uredi"
+                           class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        <form method="POST"
+                              action="/racuni/{{ racun.id_racuna }}/stavke/{{ s.id_stavke }}/obrisi"
+                              class="d-inline"
+                              onsubmit="return potvrdiObrisanje('stavku {{ s.naziv_artikla }}')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">Nema stavki na ovom računu.</td></tr>
+                {% endfor %}
+            </tbody>
+            {% if stavke %}
+            <tfoot class="table-light">
+                <tr>
+                    <td colspan="5" class="text-end fw-bold">UKUPNO ZA PLATITI:</td>
+                    <td class="text-end fw-bold fs-5 {% if racun.storniran %}text-danger text-decoration-line-through{% else %}text-success{% endif %}">
+                        {{ "%.2f"|format(ukupno) }} €
+                    </td>
+                    {% if not racun.storniran %}<td></td>{% endif %}
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base_print.html' %}
+{% block title %}Izvještaj aktivnosti zaposlenika{% endblock %}
+{% block content %}
+
+<div class="report-header">
+    <div class="row align-items-end">
+        <div class="col">
+            <h3 class="mb-1"><i class="bi bi-person-badge-fill text-info me-2"></i>Izvještaj aktivnosti zaposlenika</h3>
+            <div class="report-meta">
+                Datum generiranja: <strong>{{ danas }}</strong> &nbsp;|&nbsp;
+                Broj zaposlenika: <strong>{{ zaposlenici|length }}</strong> &nbsp;|&nbsp;
+                Ukupna vrijednost svih računa:
+                <strong class="text-info">{{ "%.2f"|format(ukupno_sve) }} €</strong>
+            </div>
+        </div>
+        <div class="col-auto text-end">
+            <div class="fw-bold fs-5">R1 Račun sustav</div>
+            <div class="text-muted small">Sustav fakturiranja</div>
+        </div>
+    </div>
+</div>
+
+{% if not zaposlenici %}
+<div class="alert alert-info">Nema podataka za prikaz.</div>
+{% else %}
+
+{% for z in zaposlenici %}
+<div class="section-kupac">
+    <div class="d-flex justify-content-between align-items-start mb-1">
+        <div>
+            <strong class="fs-6">{{ loop.index }}. {{ z.ime_i_prezime }}</strong>
+            {% if z.kontakt_telefon %}<span class="text-muted ms-2 small"><i class="bi bi-telephone me-1"></i>{{ z.kontakt_telefon }}</span>{% endif %}
+        </div>
+        <div class="text-end">
+            <span class="badge bg-info text-dark">{{ z.broj_racuna }} račun(a)</span>
+            <span class="badge bg-success ms-1">{{ "%.2f"|format(z.ukupna_vrijednost) }} €</span>
+            {% if ukupno_sve > 0 %}
+            <span class="badge bg-secondary ms-1">{{ "%.1f"|format(z.ukupna_vrijednost / ukupno_sve * 100) }}%</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% set racuni = racuni_po_zaposleniku[z.id_zaposlenika] %}
+    {% if racuni %}
+    <table class="table table-sm table-bordered mb-1">
+        <thead>
+            <tr>
+                <th style="width:80px">Br. računa</th>
+                <th style="width:120px">Datum dospijeća</th>
+                <th>Kupac</th>
+                <th class="text-end" style="width:130px">Iznos (€)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in racuni %}
+            <tr>
+                <td>#{{ r.id_racuna }}</td>
+                <td>{{ r.datum_dospijeca }}</td>
+                <td>{{ r.kupac }}</td>
+                <td class="text-end">{{ "%.2f"|format(r.iznos) }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="table-total">
+                <td colspan="3" class="text-end">Ukupno zaposlenika:</td>
+                <td class="text-end">{{ "%.2f"|format(z.ukupna_vrijednost) }}</td>
+            </tr>
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted small ms-2">Zaposlenik nema evidentiranih računa.</p>
+    {% endif %}
+</div>
+{% endfor %}
+
+<div class="mt-4 p-3 border border-info rounded">
+    <h6 class="text-info mb-3"><i class="bi bi-trophy me-1"></i>Rekapitulacija po zaposlenicima</h6>
+    <table class="table table-sm mb-0">
+        <thead>
+            <tr>
+                <th>Rang</th>
+                <th>Zaposlenik</th>
+                <th class="text-end">Broj računa</th>
+                <th class="text-end">Ukupna vrijednost (€)</th>
+                <th class="text-end">Udio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for z in zaposlenici %}
+            <tr>
+                <td>
+                    {% if loop.index == 1 %}<i class="bi bi-trophy-fill text-warning"></i>
+                    {% elif loop.index == 2 %}<i class="bi bi-trophy-fill text-secondary"></i>
+                    {% elif loop.index == 3 %}<i class="bi bi-trophy-fill text-danger"></i>
+                    {% else %}{{ loop.index }}{% endif %}
+                </td>
+                <td>{{ z.ime_i_prezime }}</td>
+                <td class="text-end">{{ z.broj_racuna }}</td>
+                <td class="text-end">{{ "%.2f"|format(z.ukupna_vrijednost) }}</td>
+                <td class="text-end">{{ "%.1f"|format(z.ukupna_vrijednost / ukupno_sve * 100 if ukupno_sve > 0 else 0) }}%</td>
+            </tr>
+            {% endfor %}
+            <tr class="table-total">
+                <td colspan="2"><strong>UKUPNO</strong></td>
+                <td class="text-end"><strong>{{ zaposlenici|sum(attribute='broj_racuna') }}</strong></td>
+                <td class="text-end"><strong>{{ "%.2f"|format(ukupno_sve) }}</strong></td>
+                <td class="text-end"><strong>100%</strong></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+{% endif %}
+{% endblock %}

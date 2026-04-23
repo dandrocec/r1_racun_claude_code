@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Grafikoni{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-bar-chart-line me-2"></i>Analitički grafikoni</h2>
+
+<div class="row g-4">
+
+    <!-- Grafikon 1: Top kupaci - stupčasti -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-people-fill me-2"></i>Top kupci po ukupnoj vrijednosti
+            </div>
+            <div class="card-body">
+                <canvas id="chartTopKupci" height="280"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafikon 2: Prodaja po vrsti artikla - krofna -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-pie-chart-fill me-2"></i>Prihod po vrsti artikla
+            </div>
+            <div class="card-body">
+                <canvas id="chartVrsteArtikla" height="280"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafikon 3: Prihod po mjesecu - linijski -->
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-graph-up me-2"></i>Prihod po obračunskom periodu
+            </div>
+            <div class="card-body">
+                <canvas id="chartPrihodMjesec" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const topKupciData = {{ top_kupci|safe }};
+const vrsteData = {{ vrste|safe }};
+const prihodData = {{ prihod_po_mjesecu|safe }};
+
+const palette = [
+    '#0d6efd','#198754','#0dcaf0','#ffc107','#dc3545','#6610f2',
+    '#fd7e14','#20c997','#6c757d','#d63384'
+];
+
+// ── Grafikon 1: Stupčasti - top kupci ──────────────────────────────────────
+new Chart(document.getElementById('chartTopKupci'), {
+    type: 'bar',
+    data: {
+        labels: topKupciData.map(d => d.naziv),
+        datasets: [{
+            label: 'Ukupna vrijednost (€)',
+            data: topKupciData.map(d => d.ukupno),
+            backgroundColor: palette.slice(0, topKupciData.length),
+            borderColor: palette.slice(0, topKupciData.length),
+            borderWidth: 1,
+            borderRadius: 6,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: ctx => ' ' + ctx.parsed.y.toFixed(2) + ' €'
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: val => val.toFixed(0) + ' €'
+                }
+            }
+        }
+    }
+});
+
+// ── Grafikon 2: Krofna - vrste artikala ────────────────────────────────────
+new Chart(document.getElementById('chartVrsteArtikla'), {
+    type: 'doughnut',
+    data: {
+        labels: vrsteData.map(d => d.vrsta),
+        datasets: [{
+            data: vrsteData.map(d => d.ukupno),
+            backgroundColor: palette.slice(0, vrsteData.length),
+            hoverOffset: 8,
+            borderWidth: 2,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'right',
+                labels: { boxWidth: 14, padding: 12 }
+            },
+            tooltip: {
+                callbacks: {
+                    label: ctx => {
+                        const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                        const pct = total > 0 ? (ctx.parsed / total * 100).toFixed(1) : 0;
+                        return ` ${ctx.parsed.toFixed(2)} € (${pct}%)`;
+                    }
+                }
+            }
+        }
+    }
+});
+
+// ── Grafikon 3: Linijski - prihod po periodu ───────────────────────────────
+new Chart(document.getElementById('chartPrihodMjesec'), {
+    type: 'line',
+    data: {
+        labels: prihodData.map(d => d.mjesec),
+        datasets: [{
+            label: 'Prihod (€)',
+            data: prihodData.map(d => d.ukupno),
+            borderColor: '#0dcaf0',
+            backgroundColor: 'rgba(13,202,240,0.12)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointBackgroundColor: '#0dcaf0',
+            borderWidth: 2,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: ctx => ' ' + ctx.parsed.y.toFixed(2) + ' €'
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { callback: val => val.toFixed(0) + ' €' }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

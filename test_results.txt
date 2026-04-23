@@ -1,0 +1,144 @@
+R1 Račun — Pytest rezultati
+============================
+Datum pokretanja : 2026-04-21
+Python           : 3.14.3
+pytest           : 9.0.3
+Platform         : win32
+
+REZULTAT: 87 passed, 0 failed, 0 errors — 36.57s
+================================================
+
+tests/conftest.py
+-----------------
+Fixture           : Opis
+reset_baze        : autouse — briše i ponovo sije seed podatke prije svakog testa
+inicijalizacija_baze : session-scoped — kreira temp SQLite bazu jednom za sve testove
+db                : direktna DB konekcija za test_models
+client            : Flask test klijent s prijavljenim admin korisnikom
+client_korisnik   : Flask test klijent s prijavljenim običnim korisnikom
+anon_client       : Flask test klijent bez prijave
+
+─────────────────────────────────────────────────────────────────────────────
+tests/test_models.py — 26 testova, 26 prošlo
+─────────────────────────────────────────────────────────────────────────────
+
+TestKreiranjeEntiteta (8 testova)
+  PASSED  test_kreiranje_jedinice_mjere
+  PASSED  test_kreiranje_kupca_sva_polja
+  PASSED  test_kreiranje_kupca_samo_naziv
+  PASSED  test_kreiranje_zaposlenika
+  PASSED  test_kreiranje_artikla_s_jedinicom
+  PASSED  test_kreiranje_racuna
+  PASSED  test_kreiranje_stavke_racuna
+  PASSED  test_seed_podaci_postoje
+
+TestFKRelacije (8 testova)
+  PASSED  test_artikl_zahtijeva_postojecu_jedinicu
+  PASSED  test_racun_zahtijeva_postojeceg_kupca
+  PASSED  test_racun_zahtijeva_postojeceg_zaposlenika
+  PASSED  test_stavka_zahtijeva_postojeci_racun
+  PASSED  test_stavka_zahtijeva_postojeci_artikl
+  PASSED  test_join_racun_kupac_zaposlenik
+  PASSED  test_join_stavka_artikl_jedinica
+  PASSED  test_ne_moze_obrisati_kupca_s_racunima
+
+TestUkupniIznos (5 testova)
+  PASSED  test_iznos_jedne_stavke
+  PASSED  test_ukupni_iznos_racuna_pozitivan
+  PASSED  test_racun_bez_stavki_ima_iznos_nula
+  PASSED  test_ukupni_iznos_vise_stavki
+  PASSED  test_ukupni_iznos_svih_racuna
+
+TestBrojRacuna (5 testova)
+  PASSED  test_autoincrement_je_rastuci
+  PASSED  test_id_racuna_jedinstven
+  PASSED  test_id_racuna_je_primarni_kljuc
+  PASSED  test_storno_polja_defaultno_prazna
+  PASSED  test_storniranje_racuna
+
+─────────────────────────────────────────────────────────────────────────────
+tests/test_routes.py — 61 testova, 61 prošlo
+─────────────────────────────────────────────────────────────────────────────
+
+TestAutentifikacija (8 testova)
+  PASSED  test_anonimni_pristup_preusmjerava_na_login
+  PASSED  test_login_stranica_dostupna_bez_prijave
+  PASSED  test_uspjesna_prijava
+  PASSED  test_pogresna_lozinka_ostaje_na_loginu
+  PASSED  test_odjava_preusmjerava_na_login
+  PASSED  test_admin_stranica_blokirana_za_obicnog_korisnika
+  PASSED  test_admin_stranica_dostupna_adminu
+  PASSED  test_api_bez_prijave_vraca_401
+
+TestJediniceRoutes (7 testova)
+  PASSED  test_lista_jedinica
+  PASSED  test_forma_nova_jedinica
+  PASSED  test_dodavanje_jedinice
+  PASSED  test_dodavanje_jedinice_bez_naziva_ostaje_na_formi
+  PASSED  test_uredivanje_jedinice
+  PASSED  test_brisanje_slobodne_jedinice
+  PASSED  test_brisanje_jedinice_u_upotrebi_ne_uspijeva
+
+TestKupciRoutes (6 testova)
+  PASSED  test_lista_kupaca
+  PASSED  test_dodavanje_kupca
+  PASSED  test_dodavanje_kupca_bez_naziva_ostaje_na_formi
+  PASSED  test_uredivanje_kupca
+  PASSED  test_brisanje_kupca_bez_racuna
+  PASSED  test_kaskadna_zastita_brisanja_kupca_s_racunima
+
+TestZaposleniciRoutes (5 testova)
+  PASSED  test_lista_zaposlenika
+  PASSED  test_dodavanje_zaposlenika
+  PASSED  test_uredivanje_zaposlenika
+  PASSED  test_brisanje_zaposlenika_bez_racuna
+  PASSED  test_kaskadna_zastita_zaposlenika_s_racunima
+
+TestArtikliRoutes (6 testova)
+  PASSED  test_lista_artikala
+  PASSED  test_dodavanje_artikla
+  PASSED  test_dodavanje_artikla_bez_obaveznih_polja
+  PASSED  test_uredivanje_artikla
+  PASSED  test_brisanje_artikla_bez_stavki
+  PASSED  test_kaskadna_zastita_artikla_u_stavkama
+
+TestRacuniRoutes (11 testova)
+  PASSED  test_lista_racuna
+  PASSED  test_lista_racuna_filter_od
+  PASSED  test_lista_racuna_filter_period
+  PASSED  test_detalj_racuna
+  PASSED  test_detalj_nepostojeci_racun
+  PASSED  test_dodavanje_racuna
+  PASSED  test_dodavanje_racuna_bez_obaveznih_polja
+  PASSED  test_uredivanje_racuna
+  PASSED  test_brisanje_racuna_brise_i_stavke
+  PASSED  test_excel_export_svi_racuni
+  PASSED  test_excel_export_s_filterom
+
+TestStavkeRoutes (3 testa)
+  PASSED  test_dodavanje_stavke_na_racun
+  PASSED  test_uredivanje_stavke
+  PASSED  test_brisanje_stavke
+
+TestStornoRoutes (6 testova)
+  PASSED  test_storno_forma_dostupna
+  PASSED  test_storniranje_racuna
+  PASSED  test_storno_bez_razloga_ne_uspijeva
+  PASSED  test_blokada_uredivanja_storniranog_racuna
+  PASSED  test_blokada_dodavanja_stavke_na_stornirani
+  PASSED  test_ponovni_storno_nije_dozvoljen
+
+TestRestAPI (9 testova)
+  PASSED  test_api_racuni_vraca_listu
+  PASSED  test_api_racun_detalj
+  PASSED  test_api_racun_nepostojeci_vraca_404
+  PASSED  test_api_kupci_vraca_listu
+  PASSED  test_api_artikli_vraca_listu
+  PASSED  test_api_statistike_sva_polja
+  PASSED  test_api_top_kupci_defaultno_5
+  PASSED  test_api_top_kupci_parametar_n
+  PASSED  test_api_top_kupci_sortirani_po_potrosnji
+
+─────────────────────────────────────────────────────────────────────────────
+UKUPNO: 87 passed, 0 failed — 36.57s
+─────────────────────────────────────────────────────────────────────────────

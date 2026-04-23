@@ -1,0 +1,101 @@
+{% extends 'base_print.html' %}
+{% block title %}Izvještaj prodaje po kupcima{% endblock %}
+{% block content %}
+
+<div class="report-header">
+    <div class="row align-items-end">
+        <div class="col">
+            <h3 class="mb-1"><i class="bi bi-people-fill text-primary me-2"></i>Izvještaj prodaje po kupcima</h3>
+            <div class="report-meta">
+                Datum generiranja: <strong>{{ danas }}</strong> &nbsp;|&nbsp;
+                Broj kupaca: <strong>{{ kupci|length }}</strong> &nbsp;|&nbsp;
+                Ukupna vrijednost svih računa:
+                <strong class="text-primary">{{ "%.2f"|format(ukupno_sve) }} €</strong>
+            </div>
+        </div>
+        <div class="col-auto text-end">
+            <div class="fw-bold fs-5">R1 Račun sustav</div>
+            <div class="text-muted small">Sustav fakturiranja</div>
+        </div>
+    </div>
+</div>
+
+{% if not kupci %}
+<div class="alert alert-info">Nema podataka za prikaz.</div>
+{% else %}
+
+{% for kupac in kupci %}
+<div class="section-kupac">
+    <div class="d-flex justify-content-between align-items-start mb-1">
+        <div>
+            <strong class="fs-6">{{ loop.index }}. {{ kupac.naziv }}</strong>
+            {% if kupac.adresa %}<span class="text-muted ms-2 small">{{ kupac.adresa }}</span>{% endif %}
+            {% if kupac.broj_ziro_racuna %}<span class="text-muted ms-2 small">Žiro: {{ kupac.broj_ziro_racuna }}</span>{% endif %}
+        </div>
+        <div class="text-end">
+            <span class="badge bg-primary">{{ kupac.broj_racuna }} račun(a)</span>
+            <span class="badge bg-success ms-1">{{ "%.2f"|format(kupac.ukupno) }} €</span>
+        </div>
+    </div>
+
+    {% set racuni = racuni_po_kupcu[kupac.id_kupca] %}
+    {% if racuni %}
+    <table class="table table-sm table-bordered mb-1">
+        <thead>
+            <tr>
+                <th style="width:80px">Br. računa</th>
+                <th style="width:120px">Datum dospijeća</th>
+                <th>Zaposlenik</th>
+                <th class="text-end" style="width:130px">Iznos (€)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in racuni %}
+            <tr>
+                <td>#{{ r.id_racuna }}</td>
+                <td>{{ r.datum_dospijeca }}</td>
+                <td>{{ r.zaposlenik }}</td>
+                <td class="text-end">{{ "%.2f"|format(r.iznos) }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="table-total">
+                <td colspan="3" class="text-end">Ukupno za kupca:</td>
+                <td class="text-end">{{ "%.2f"|format(kupac.ukupno) }}</td>
+            </tr>
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted small ms-2">Nema računa za ovog kupca.</p>
+    {% endif %}
+</div>
+{% endfor %}
+
+<div class="mt-4 p-3 border border-primary rounded">
+    <div class="row">
+        <div class="col-md-6">
+            <strong>Rekapitulacija:</strong>
+            <table class="table table-sm mt-2 mb-0">
+                <thead><tr><th>Kupac</th><th class="text-end">Ukupno (€)</th><th class="text-end">Udio</th></tr></thead>
+                <tbody>
+                    {% for kupac in kupci %}
+                    {% if kupac.ukupno > 0 %}
+                    <tr>
+                        <td>{{ kupac.naziv }}</td>
+                        <td class="text-end">{{ "%.2f"|format(kupac.ukupno) }}</td>
+                        <td class="text-end">{{ "%.1f"|format(kupac.ukupno / ukupno_sve * 100 if ukupno_sve > 0 else 0) }}%</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                    <tr class="table-total">
+                        <td><strong>UKUPNO</strong></td>
+                        <td class="text-end"><strong>{{ "%.2f"|format(ukupno_sve) }}</strong></td>
+                        <td class="text-end"><strong>100%</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}

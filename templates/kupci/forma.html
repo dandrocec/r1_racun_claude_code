@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{% if kupac %}Uredi kupca{% else %}Novi kupac{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <a href="/kupci" class="btn btn-outline-secondary me-3"><i class="bi bi-arrow-left"></i></a>
+    <h2 class="mb-0">{% if kupac %}Uredi kupca{% else %}Novi kupac{% endif %}</h2>
+</div>
+
+<div class="card shadow-sm" style="max-width:600px">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Naziv <span class="text-danger">*</span></label>
+                <input type="text" name="naziv" class="form-control"
+                       value="{{ kupac.naziv if kupac else '' }}"
+                       placeholder="Naziv tvrtke ili ime kupca" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Adresa</label>
+                <input type="text" name="adresa" class="form-control"
+                       value="{{ kupac.adresa if kupac else '' }}"
+                       placeholder="Ulica i broj, Grad">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Broj telefona</label>
+                <input type="text" name="broj_telefona" class="form-control"
+                       value="{{ kupac.broj_telefona if kupac else '' }}"
+                       placeholder="npr. 01 234 5678">
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Broj žiro računa (IBAN)</label>
+                <input type="text" name="broj_ziro_racuna" class="form-control"
+                       value="{{ kupac.broj_ziro_racuna if kupac else '' }}"
+                       placeholder="npr. HR1210010051863000160">
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>
+                    {% if kupac %}Spremi promjene{% else %}Dodaj kupca{% endif %}
+                </button>
+                <a href="/kupci" class="btn btn-outline-secondary">Odustani</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

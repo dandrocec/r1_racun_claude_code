@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Upravljanje korisnicima{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-shield-lock me-2"></i>Upravljanje korisnicima</h2>
+    <a href="/admin/korisnici/novi" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i> Novi korisnik
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Korisničko ime</th>
+                    <th>Uloga</th>
+                    <th>Zaposlenik</th>
+                    <th>Status</th>
+                    <th class="text-end">Akcije</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in korisnici %}
+                <tr class="{{ 'table-secondary' if not k.aktivan }}">
+                    <td class="text-muted">{{ k.id_korisnika }}</td>
+                    <td>
+                        <i class="bi bi-person-circle me-1 text-muted"></i>
+                        <strong>{{ k.korisnicko_ime }}</strong>
+                        {% if k.id_korisnika == session.korisnik_id %}
+                        <span class="badge bg-info text-dark ms-1">Vi</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if k.uloga == 'admin' %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-shield-fill me-1"></i>Admin</span>
+                        {% else %}
+                        <span class="badge bg-secondary"><i class="bi bi-person me-1"></i>Korisnik</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if k.zaposlenik_ime %}
+                        <i class="bi bi-person-badge me-1 text-muted"></i>{{ k.zaposlenik_ime }}
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if k.aktivan %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Aktivan</span>
+                        {% else %}
+                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Neaktivan</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="/admin/korisnici/{{ k.id_korisnika }}/uredi" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        {% if k.id_korisnika != session.korisnik_id %}
+                        <form method="POST" action="/admin/korisnici/{{ k.id_korisnika }}/obrisi" class="d-inline"
+                              onsubmit="return confirm('Obrisati korisnika {{ k.korisnicko_ime }}?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <i class="bi bi-info-circle me-2"></i>
+    <strong>Test lozinke:</strong> Admin: <code>admin123</code> &nbsp;|&nbsp;
+    Zaposlenici: <code>lozinka123</code>
+</div>
+{% endblock %}

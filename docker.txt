@@ -1,0 +1,123 @@
+R1 Račun — Docker upute
+=======================
+
+ARHITEKTURA
+-----------
+Internet -> nginx:80 -> Gunicorn:8000 (Flask)
+                |              |
+          /static/        /app/data/racun.db
+        (direktno)           (volume)
+
+Servisi:
+  web   - Python 3.12-slim + Gunicorn (Flask aplikacija)
+  nginx - nginx:alpine (reverse proxy)
+
+Volumeni:
+  db_data      - SQLite baza podataka (/app/data/racun.db)
+  static_files - Statički fajlovi (dijele web i nginx)
+
+
+PRIPREMA
+--------
+1. Kopirajte .env.example u .env:
+     cp .env.example .env
+
+2. Otvorite .env i popunite SMTP podatke za slanje e-maila:
+     MAIL_SERVER=smtp.gmail.com
+     MAIL_PORT=587
+     MAIL_USE_TLS=true
+     MAIL_USERNAME=vas@gmail.com
+     MAIL_PASSWORD=vas-app-password
+     MAIL_DEFAULT_SENDER=vas@gmail.com
+
+   Napomena: za Gmail koristite App Password (ne pravu lozinku).
+   Kreiranje App Password: Google Account -> Sigurnost -> Dvostepena provjera -> App passwords
+
+
+POKRETANJE
+----------
+Build i start (u pozadini):
+  docker compose up -d
+
+Build i start (s logovima u terminalu):
+  docker compose up --build
+
+Samo build bez pokretanja:
+  docker compose build
+
+Aplikacija je dostupna na: http://localhost
+
+
+ZAUSTAVLJANJE
+-------------
+Zaustavi kontejnere (podaci se čuvaju):
+  docker compose down
+
+Zaustavi i obrisi volumene (BRIŠE BAZU PODATAKA):
+  docker compose down -v
+
+
+LOGOVI
+------
+Praćenje svih logova:
+  docker compose logs -f
+
+Samo logovi Flask aplikacije:
+  docker compose logs -f web
+
+Samo logovi nginx:
+  docker compose logs -f nginx
+
+
+UPRAVLJANJE
+-----------
+Status kontejnera:
+  docker compose ps
+
+Restart jednog servisa:
+  docker compose restart web
+  docker compose restart nginx
+
+Ulaz u shell web kontejnera:
+  docker compose exec web bash
+
+Rebuild samo web servisa:
+  docker compose up -d --build web
+
+
+BAZA PODATAKA
+-------------
+Baza se automatski kreira pri prvom pokretanju s testnim podacima.
+
+Ručno pokretanje inicijalizacije:
+  docker compose exec web python init_db.py
+
+Backup baze:
+  docker compose cp web:/app/data/racun.db ./racun_backup.db
+
+Restore baze:
+  docker compose cp ./racun_backup.db web:/app/data/racun.db
+  docker compose restart web
+
+
+DEFAULT KORISNICI
+-----------------
+  admin          / admin123   (Administrator)
+  ana.horvat     / lozinka123 (Korisnik)
+  marko.kovacevic/ lozinka123 (Korisnik)
+  petra.novak    / lozinka123 (Korisnik)
+  ivan.babic     / lozinka123 (Korisnik)
+
+Promijenite lozinke nakon prvog pokretanja!
+
+
+ENV VARIJABLE
+-------------
+  DB_PATH              - putanja do SQLite baze (default: /app/data/racun.db)
+  MAIL_SERVER          - SMTP server (default: smtp.gmail.com)
+  MAIL_PORT            - SMTP port (default: 587)
+  MAIL_USE_TLS         - koristi TLS (default: true)
+  MAIL_USE_SSL         - koristi SSL (default: false)
+  MAIL_USERNAME        - korisnicko ime za SMTP
+  MAIL_PASSWORD        - lozinka za SMTP
+  MAIL_DEFAULT_SENDER  - adresa posiljatelja

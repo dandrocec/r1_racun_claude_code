@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Lokalna baza podataka (koristi se volume u Dockeru)
+racun.db
+data/
+
+# Razvojni fajlovi
+.env
+*.log
+test_*.pdf
+*_screenshot.png
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Dokumentacija i ostalo
+*.docx
+*.txt

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Izvještaji{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-file-earmark-bar-graph me-2"></i>Izvještaji</h2>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="fs-1 text-primary mb-3"><i class="bi bi-people-fill"></i></div>
+                <h5 class="card-title">Prodaja po kupcima</h5>
+                <p class="card-text text-muted">Pregled ukupnih iznosa računa po svakom kupcu s listom svih računa.</p>
+                <a href="/izvjestaji/prodaja-kupci" class="btn btn-primary mt-2" target="_blank">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Otvori izvještaj
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="fs-1 text-success mb-3"><i class="bi bi-box-seam-fill"></i></div>
+                <h5 class="card-title">Prodaja po artiklima</h5>
+                <p class="card-text text-muted">Statistika prodaje za svaki artikl: količine, prihod i broj računa.</p>
+                <a href="/izvjestaji/prodaja-artikli" class="btn btn-success mt-2" target="_blank">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Otvori izvještaj
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="fs-1 text-info mb-3"><i class="bi bi-person-badge-fill"></i></div>
+                <h5 class="card-title">Aktivnost zaposlenika</h5>
+                <p class="card-text text-muted">Broj računa i ukupna vrijednost po svakom zaposleniku s detaljima.</p>
+                <a href="/izvjestaji/zaposlenici" class="btn btn-info text-white mt-2" target="_blank">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Otvori izvještaj
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4 shadow-sm">
+    <div class="card-header bg-dark text-white"><i class="bi bi-braces me-2"></i>REST API endpointi</div>
+    <div class="card-body">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Endpoint</th><th>Opis</th><th></th></tr></thead>
+            <tbody>
+                <tr><td><code>GET /api/racuni</code></td><td>Svi računi s ukupnim iznosima</td><td><a href="/api/racuni" target="_blank" class="btn btn-sm btn-outline-secondary">Test</a></td></tr>
+                <tr><td><code>GET /api/racuni/{id}</code></td><td>Jedan račun sa svim stavkama</td><td><a href="/api/racuni/1" target="_blank" class="btn btn-sm btn-outline-secondary">Test</a></td></tr>
+                <tr><td><code>GET /api/kupci</code></td><td>Kupci s ukupnom potrošnjom</td><td><a href="/api/kupci" target="_blank" class="btn btn-sm btn-outline-secondary">Test</a></td></tr>
+                <tr><td><code>GET /api/artikli</code></td><td>Artikli s prodajnom statistikom</td><td><a href="/api/artikli" target="_blank" class="btn btn-sm btn-outline-secondary">Test</a></td></tr>
+                <tr><td><code>GET /api/statistike</code></td><td>Sumarni pokazatelji sustava</td><td><a href="/api/statistike" target="_blank" class="btn btn-sm btn-outline-secondary">Test</a></td></tr>
+                <tr><td><code>GET /api/top-kupci?n=5</code></td><td>Top N kupaca po vrijednosti</td><td><a href="/api/top-kupci?n=5" target="_blank" class="btn btn-sm btn-outline-secondary">Test</a></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

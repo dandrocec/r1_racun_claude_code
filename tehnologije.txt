@@ -1,0 +1,56 @@
+TEHNOLOGIJE KORIŠTENE ZA IZRADU APLIKACIJE R1 RAČUN
+=====================================================
+
+1. PROGRAMSKI JEZIK
+   - Python 3.14.3
+
+2. WEB OKVIR (FRAMEWORK)
+   - Flask 3.1.3 (micro web framework za Python)
+     * Routing (usmjeravanje HTTP zahtjeva)
+     * Jinja2 template engine (generiranje HTML-a)
+     * Flash poruke (obavijesti o uspjehu/grešci)
+     * Upravljanje sesijama
+
+3. BAZA PODATAKA
+   - SQLite 3 (ugrađena relacijska baza podataka)
+     * Pristup putem Pythonovog sqlite3 modula (standardna biblioteka)
+     * Aktivirani strani ključevi (PRAGMA foreign_keys = ON)
+     * Tablice: kupac, zaposlenik, r1_racun, stavka_racuna, artikl, jedinica_mjere
+
+4. FRONTEND TEHNOLOGIJE
+   - HTML5 (strukturiranje stranica)
+   - Bootstrap 5.3.0 (CSS framework za responsivni dizajn)
+     * CDN: cdn.jsdelivr.net
+     * Grid sustav, kartice, tablice, forme, gumbi, obavijesti
+   - Bootstrap Icons 1.11.0 (ikone)
+   - CSS3 (vlastiti stilovi za navigacijsku traku i kartice)
+   - JavaScript (ES6+)
+     * Dinamički izračun iznosa stavke u formi
+     * Potvrda brisanja (confirm dijalog)
+
+5. ARHITEKTURA APLIKACIJE
+   - MVC obrazac (Model-View-Controller)
+     * Model: SQLite baza + init_db.py
+     * View: Jinja2 HTML predlošci (templates/)
+     * Controller: Flask rute u app.py
+   - CRUD operacije (Create, Read, Update, Delete) za sve entitete
+
+6. DATOTEKE PROJEKTA
+   - app.py          — Flask aplikacija s CRUD rutama
+   - init_db.py      — Inicijalizacija baze i testni podaci
+   - schema.sql      — SQL shema baze podataka
+   - racun.db        — SQLite baza podataka
+   - templates/      — Jinja2 HTML predlošci (base, index, liste, forme, detalji)
+   - tehnologije.txt — Ova datoteka
+
+7. ENTITETI BAZE PODATAKA (ER dijagram: ERAR1Racun.png)
+   - Kupac           (id, naziv, adresa, broj_telefona, broj_ziro_racuna)
+   - Zaposlenik      (id, ime_i_prezime, kontakt_telefon)
+   - R1 Račun        (id, datum_dospijeca, FK: kupac, zaposlenik)
+   - Stavka računa   (id, kolicina, FK: racun, artikl)
+   - Artikl          (id, naziv, vrsta_artikla, jedinicna_cijena, FK: jedinica_mjere)
+   - Jedinica mjere  (id, naziv_jedinice_mjere)
+
+8. POKRETANJE APLIKACIJE
+   Naredba: python app.py
+   URL:     http://localhost:5000

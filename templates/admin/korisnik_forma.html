@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Uredi korisnika' if korisnik else 'Novi korisnik' }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4 gap-3">
+    <a href="/admin/korisnici" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="mb-0">
+        <i class="bi bi-person-{{ 'gear' if korisnik else 'plus' }} me-2"></i>
+        {{ 'Uredi korisnika' if korisnik else 'Novi korisnik' }}
+    </h2>
+</div>
+
+<div class="card shadow-sm" style="max-width: 560px;">
+    <div class="card-body p-4">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Korisničko ime <span class="text-danger">*</span></label>
+                <input type="text" name="korisnicko_ime" class="form-control"
+                       value="{{ korisnik.korisnicko_ime if korisnik else '' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">
+                    Lozinka {% if not korisnik %}<span class="text-danger">*</span>{% else %}<span class="text-muted small">(ostavite prazno za zadržavanje)</span>{% endif %}
+                </label>
+                <input type="password" name="lozinka" class="form-control"
+                       {{ 'required' if not korisnik }} placeholder="{{ 'Unesite lozinku' if not korisnik else 'Nova lozinka (opcionalno)' }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Uloga <span class="text-danger">*</span></label>
+                <select name="uloga" class="form-select" required>
+                    <option value="korisnik" {{ 'selected' if korisnik and korisnik.uloga == 'korisnik' else '' }}>
+                        Korisnik
+                    </option>
+                    <option value="admin" {{ 'selected' if korisnik and korisnik.uloga == 'admin' else '' }}>
+                        Administrator
+                    </option>
+                </select>
+                <div class="form-text">Admin može upravljati korisnicima.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Zaposlenik</label>
+                <select name="id_zaposlenika" class="form-select">
+                    <option value="">— Nije vezan na zaposlenika —</option>
+                    {% for z in zaposlenici %}
+                    <option value="{{ z.id_zaposlenika }}"
+                        {{ 'selected' if korisnik and korisnik.id_zaposlenika == z.id_zaposlenika else '' }}>
+                        {{ z.ime_i_prezime }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">Veže korisnika na zaposlenika kao autora računa.</div>
+            </div>
+
+            {% if korisnik %}
+            <div class="mb-4">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="aktivan" id="aktivan"
+                           {{ 'checked' if korisnik.aktivan }}>
+                    <label class="form-check-label fw-semibold" for="aktivan">Aktivan korisnik</label>
+                </div>
+                <div class="form-text">Neaktivni korisnici se ne mogu prijaviti.</div>
+            </div>
+            {% endif %}
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>
+                    {{ 'Spremi izmjene' if korisnik else 'Kreiraj korisnika' }}
+                </button>
+                <a href="/admin/korisnici" class="btn btn-outline-secondary">Odustani</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

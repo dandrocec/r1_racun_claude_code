@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{% if artikl %}Uredi artikl{% else %}Novi artikl{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <a href="/artikli" class="btn btn-outline-secondary me-3"><i class="bi bi-arrow-left"></i></a>
+    <h2 class="mb-0">{% if artikl %}Uredi artikl{% else %}Novi artikl{% endif %}</h2>
+</div>
+
+<div class="card shadow-sm" style="max-width:560px">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Naziv <span class="text-danger">*</span></label>
+                <input type="text" name="naziv" class="form-control"
+                       value="{{ artikl.naziv if artikl else '' }}"
+                       placeholder="Naziv artikla ili usluge" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Vrsta artikla</label>
+                <input type="text" name="vrsta_artikla" class="form-control"
+                       value="{{ artikl.vrsta_artikla if artikl else '' }}"
+                       placeholder="npr. Elektronika, Usluga, Građevinski materijal...">
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="form-label fw-semibold">Jedinična cijena (€) <span class="text-danger">*</span></label>
+                    <input type="number" name="jedinicna_cijena" class="form-control"
+                           value="{{ artikl.jedinicna_cijena if artikl else '' }}"
+                           step="0.01" min="0" placeholder="0.00" required>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label fw-semibold">Jedinica mjere <span class="text-danger">*</span></label>
+                    <select name="id_jedinice_mjere" class="form-select" required>
+                        <option value="">— Odaberite —</option>
+                        {% for j in jedinice %}
+                        <option value="{{ j.id_jedinice_mjere }}"
+                            {% if artikl and artikl.id_jedinice_mjere == j.id_jedinice_mjere %}selected{% endif %}>
+                            {{ j.naziv_jedinice_mjere }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>
+                    {% if artikl %}Spremi promjene{% else %}Dodaj artikl{% endif %}
+                </button>
+                <a href="/artikli" class="btn btn-outline-secondary">Odustani</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

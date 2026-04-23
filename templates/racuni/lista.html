@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Računi{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-file-earmark-text me-2"></i>R1 Računi</h2>
+    <a href="/racuni/novi" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Novi račun</a>
+</div>
+
+<!-- Filter po datumu -->
+<div class="card shadow-sm mb-3">
+    <div class="card-body py-2">
+        <form method="GET" action="/racuni" class="row g-2 align-items-end">
+            <div class="col-auto">
+                <label class="form-label mb-1 small fw-semibold">Datum od</label>
+                <input type="date" name="datum_od" class="form-control form-control-sm" value="{{ datum_od }}">
+            </div>
+            <div class="col-auto">
+                <label class="form-label mb-1 small fw-semibold">Datum do</label>
+                <input type="date" name="datum_do" class="form-control form-control-sm" value="{{ datum_do }}">
+            </div>
+            <div class="col-auto d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="bi bi-funnel me-1"></i>Filtriraj
+                </button>
+                {% if datum_od or datum_do %}
+                <a href="/racuni" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x me-1"></i>Poništi
+                </a>
+                {% endif %}
+            </div>
+            <div class="col-auto ms-auto">
+                <a href="/racuni/export-excel?datum_od={{ datum_od }}&datum_do={{ datum_do }}"
+                   class="btn btn-sm btn-success">
+                    <i class="bi bi-file-earmark-excel me-1"></i>Izvoz u Excel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if datum_od or datum_do %}
+<div class="alert alert-info py-2 mb-3 d-flex justify-content-between align-items-center">
+    <span>
+        <i class="bi bi-funnel-fill me-2"></i>
+        Prikazani rezultati filtriranja
+        {% if datum_od %} od <strong>{{ datum_od }}</strong>{% endif %}
+        {% if datum_do %} do <strong>{{ datum_do }}</strong>{% endif %}
+        — pronađeno <strong>{{ racuni|length }}</strong> račun(a),
+        ukupno: <strong>{{ "%.2f"|format(ukupno_filtrirano) }} €</strong>
+    </span>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th width="80">Br. računa</th>
+                    <th>Kupac</th>
+                    <th>Zaposlenik</th>
+                    <th>Datum dospijeća</th>
+                    <th class="text-end">Ukupno (€)</th>
+                    <th width="140" class="text-end">Akcije</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in racuni %}
+                <tr class="{{ 'table-danger bg-opacity-25' if r.storniran }}">
+                    <td>
+                        <span class="badge {{ 'bg-danger' if r.storniran else 'bg-primary' }}">
+                            {{ r.id_racuna }}
+                        </span>
+                    </td>
+                    <td class="fw-semibold">{{ r.naziv_kupca }}</td>
+                    <td class="text-muted">{{ r.zaposlenik_ime }}</td>
+                    <td>{{ r.datum_dospijeca }}</td>
+                    <td class="text-end fw-bold {{ 'text-danger text-decoration-line-through' if r.storniran else 'text-success' }}">
+                        {{ "%.2f"|format(r.ukupno) }} €
+                    </td>
+                    <td class="text-end">
+                        {% if r.storniran %}
+                        <span class="badge bg-danger me-1">Storniran</span>
+                        {% endif %}
+                        <a href="/racuni/{{ r.id_racuna }}" class="btn btn-sm btn-outline-primary" title="Detalji">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        {% if not r.storniran %}
+                        <a href="/racuni/{{ r.id_racuna }}/uredi" class="btn btn-sm btn-outline-secondary" title="Uredi">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="/racuni/{{ r.id_racuna }}/storno" class="btn btn-sm btn-outline-danger" title="Storniraj">
+                            <i class="bi bi-x-circle"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">
+                    {% if datum_od or datum_do %}
+                    <i class="bi bi-search me-2"></i>Nema računa za odabrani period.
+                    {% else %}
+                    Nema unesenih računa.
+                    {% endif %}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+            {% if racuni %}
+            <tfoot>
+                <tr class="table-light fw-bold">
+                    <td colspan="4" class="text-end">Ukupno ({{ racuni|length }} račun(a)):</td>
+                    <td class="text-end text-success">{{ "%.2f"|format(ukupno_filtrirano) }} €</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+</div>
+{% endblock %}

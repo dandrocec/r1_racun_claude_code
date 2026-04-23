@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Storno računa br. {{ racun.id_racuna }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4 gap-3">
+    <a href="/racuni/{{ racun.id_racuna }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="mb-0 text-danger">
+        <i class="bi bi-x-circle me-2"></i>Storno računa br. {{ racun.id_racuna }}
+    </h2>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="alert alert-warning mb-4">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Upozorenje:</strong> Storniranje je nepovratna akcija. Račun će biti označen kao storniran i
+            neće se moći uređivati.
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <i class="bi bi-file-earmark-text me-2"></i>Račun koji se stornira
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless mb-0">
+                    <tr><td class="text-muted">Broj računa:</td><td><strong>#{{ racun.id_racuna }}</strong></td></tr>
+                    <tr><td class="text-muted">Datum dospijeća:</td><td>{{ racun.datum_dospijeca }}</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-x-circle me-2"></i>Podaci o stornu
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Datum storna <span class="text-danger">*</span></label>
+                        <input type="date" name="datum_storna" class="form-control"
+                               value="{{ danas }}" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Razlog storna <span class="text-danger">*</span></label>
+                        <textarea name="razlog_storna" class="form-control" rows="4"
+                                  placeholder="Unesite razlog storniranja računa..." required></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('Jeste li sigurni da želite stornirati račun br. {{ racun.id_racuna }}?')">
+                            <i class="bi bi-x-circle me-1"></i>Potvrdi storno
+                        </button>
+                        <a href="/racuni/{{ racun.id_racuna }}" class="btn btn-outline-secondary">Odustani</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

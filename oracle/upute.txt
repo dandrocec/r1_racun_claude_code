@@ -1,0 +1,261 @@
+R1 Racun (Faktura) - Oracle APEX 24.2 Setup
+============================================
+Platforma: apex.oracle.com (besplatni Oracle APEX cloud workspace)
+Verzija:   Oracle APEX 24.2.14
+
+PREDUVJETI
+----------
+- Registriran workspace na apex.oracle.com
+- Prijava kao workspace administrator
+
+================================================================
+KORAK 1 - Pokrenuti SQL skripte (SQL Workshop)
+================================================================
+
+App Builder > SQL Workshop > SQL Scripts > Upload
+
+Redoslijed:
+  a) 01_schema.sql       (tablice, indeksi, viewovi)
+  b) 02_seed_data.sql    (testni podaci)
+  c) 03_ords_api.sql     (opcionalno - REST API)
+
+Provjera:
+  SQL Commands >  SELECT COUNT(*) FROM r1_racun;    -- treba 6
+
+================================================================
+KORAK 2 - Importirati APEX aplikacijski shell (f100.sql)
+================================================================
+
+1. App Builder > Import
+2. Drag and drop f100.sql
+3. Next > Install
+   - Application ID: 100 (ili bilo koji slobodan)
+   - Build Status: Run and Build Application
+4. Install Application
+
+Ovaj import kreira PRAZNU aplikaciju "Faktura" s No Authentication
+i jednom praznom pocetnom stranicom. Sve ostale stranice gradimo
+kroz Create Page Wizard (Korak 3).
+
+================================================================
+KORAK 3 - Izgradnja stranica kroz Create Page Wizard
+================================================================
+NAPOMENA: Create Page Wizard u APEX-u automatski generira ispravan
+24.2 kod - daleko pouzdanije od ruceg importa.
+
+U App Builder > Faktura > Create Page (desno gore)
+
+-----------------------------------------------------------------
+A) Stranice za 4 jednostavne tablice (Report + Form uzorak)
+-----------------------------------------------------------------
+Ponovi ove korake za SVAKU od 4 tablice:
+
+  1. JEDINICA_MJERE
+  2. KUPAC
+  3. ZAPOSLENIK
+  4. ARTIKL
+
+Koraci u wizardu (za svaku tablicu):
+
+  Create Page > Report > Interactive Report with Form on Table
+    Table: <tablica>
+    Report: Page 2 (za JEDINICA_MJERE; 4/6/8 za ostale)
+    Report page name: npr. "Jedinice mjere"
+    Form page: Page 3 (5/7/9)
+    Form dialog: Modal Dialog
+    Navigation: Add to Navigation Menu, Icon fa-table/users/user/cube
+    Next > Create
+
+APEX ce sam kreirati IR stranicu + modal formu sa svim stupcima,
+Create/Save/Delete gumbima i DML procesima.
+
+-----------------------------------------------------------------
+B) Stranice Racuni + Stavke (Master-Detail)
+-----------------------------------------------------------------
+  Create Page > Master Detail > Stacked
+    Master table: R1_RACUN     (page 10 - "Racuni")
+    Detail table: STAVKA_RACUNA (iste stranice - sekcija Stavke)
+    Form page: Page 11
+    Navigation: Add to Navigation Menu, icon fa-file-invoice
+
+Wizard ce generirati:
+  - Page 10: IR na V_RACUN_PREGLED ili R1_RACUN
+  - Page 11: forma za racun + IG (Interactive Grid) za stavke
+
+Na stranici 10 dodaj Page Items za filter datuma:
+  Create > Page Item > P10_DATUM_OD (Date Picker)
+  Create > Page Item > P10_DATUM_DO (Date Picker)
+  U IR region > Source > dodaj WHERE:
+    (:P10_DATUM_OD IS NULL OR datum_izdavanja >= :P10_DATUM_OD)
+    AND (:P10_DATUM_DO IS NULL OR datum_izdavanja <= :P10_DATUM_DO)
+
+-----------------------------------------------------------------
+C) Storno gumb na Racun formi (Page 11)
+-----------------------------------------------------------------
+Na stranici 11, region formi:
+  Create > Button > Name: STORNO, Label: "Storniraj"
+  Button Position: Region Body / Change
+  Warn on Unsaved Changes: No
+  Action: Submit Page, Request: STORNO
+  Server-side Condition: Item = Expression
+    P11_STORNIRAN = 0
+
+Create > Process > Type: PL/SQL
+  Name: "Storno racuna"
+  PL/SQL:
+    UPDATE r1_racun
+       SET storniran   = 1,
+           datum_storna = SYSDATE
+     WHERE id_racuna = :P11_ID_RACUNA
+       AND storniran = 0;
+    IF SQL%ROWCOUNT = 0 THEN
+      apex_error.add_error(
+        p_message => 'Racun je vec storniran.',
+        p_display_location => apex_error.c_inline_in_notification);
+    END IF;
+  When Button Pressed: STORNO
+
+-----------------------------------------------------------------
+D) Stranica 14 - Izvjestaji (3 Classic Reports)
+-----------------------------------------------------------------
+  Create Page > Blank Page
+    Name: "Izvjestaji", icon fa-chart-bar
+
+Na stranici 14 dodaj 3 regiona:
+  1. Classic Report > SQL:
+       SELECT naziv "Kupac", COUNT(*) "Br. racuna",
+              SUM(ukupni_iznos) "Ukupno (EUR)"
+       FROM v_prodaja_po_kupcu GROUP BY naziv ORDER BY 3 DESC;
+     (ili direktno: SELECT * FROM v_prodaja_po_kupcu)
+
+  2. Classic Report > SQL:
+       SELECT vrsta_artikla "Vrsta", SUM(kolicina) "Kolicina",
+              SUM(iznos_stavke) "Iznos"
+       FROM v_stavka_detalj
+       WHERE storniran = 0
+       GROUP BY vrsta_artikla ORDER BY 3 DESC;
+
+  3. Classic Report > SQL:
+       SELECT z.ime_i_prezime "Zaposlenik",
+              COUNT(r.id_racuna) "Br. racuna",
+              NVL(SUM(s.kolicina * a.jedinicna_cijena),0) "Iznos"
+       FROM zaposlenik z
+       LEFT JOIN r1_racun r ON r.id_zaposlenika = z.id_zaposlenika
+                           AND r.storniran = 0
+       LEFT JOIN stavka_racuna s ON s.id_racuna = r.id_racuna
+       LEFT JOIN artikl a ON a.id_artikla = s.id_artikla
+       GROUP BY z.ime_i_prezime ORDER BY 3 DESC;
+
+-----------------------------------------------------------------
+E) Stranica 15 - Grafikoni (3 Native JET Charts)
+-----------------------------------------------------------------
+  Create Page > Chart
+    Chart type: Bar
+    Name: "Grafikoni"
+    SQL: SELECT naziv label, ukupni_iznos value
+         FROM v_prodaja_po_kupcu
+         ORDER BY ukupni_iznos DESC FETCH FIRST 6 ROWS ONLY;
+
+Na istoj stranici Create > Region > Chart:
+  Pie chart:
+    SELECT vrsta_artikla label, SUM(iznos_stavke) value
+    FROM v_stavka_detalj WHERE storniran = 0
+    GROUP BY vrsta_artikla;
+
+  Line chart:
+    SELECT mjesec label, prihod value
+    FROM v_prihod_po_mjesecu ORDER BY mjesec;
+
+-----------------------------------------------------------------
+F) Pocetna stranica 1 - Dashboard
+-----------------------------------------------------------------
+Otvori Page 1 > Create Region > Interactive Report:
+  SELECT naziv "Kupac", ukupni_iznos "Ukupno (EUR)"
+  FROM v_prodaja_po_kupcu
+  ORDER BY ukupni_iznos DESC FETCH FIRST 5 ROWS ONLY;
+
+Title: "Top 5 kupaca po potrosnji"
+
+================================================================
+KORAK 4 - Pokrenuti aplikaciju
+================================================================
+
+App Builder > Faktura > Run Application (play gumb)
+URL: https://apex.oracle.com/pls/apex/r/<workspace>/faktura/
+
+Autentifikacija: nema (No Authentication - svatko moze uci).
+
+================================================================
+STRANICE APLIKACIJE (nakon Koraka 3)
+================================================================
+
+Page 1   - Pocetna / Dashboard (Top 5 kupaca)
+Page 2/3 - Jedinice mjere (IR + modal forma)
+Page 4/5 - Kupci          (IR + modal forma)
+Page 6/7 - Zaposlenici    (IR + modal forma)
+Page 8/9 - Artikli        (IR + modal forma)
+Page 10/11 - Racuni + Stavke (Master-Detail)
+Page 14  - Izvjestaji (3 Classic Reports)
+Page 15  - Grafikoni (3 JET Charts)
+
+================================================================
+ORDS REST API (ako je 03_ords_api.sql pokrenut)
+================================================================
+
+Baza URL:
+  https://apex.oracle.com/ords/<workspace>/<schema>/r1racun/
+
+Endpoints:
+  GET /r1racun/racuni
+  GET /r1racun/racuni/:id
+  GET /r1racun/kupci
+  GET /r1racun/artikli
+  GET /r1racun/statistike
+  GET /r1racun/top-kupci?n=5
+
+================================================================
+ZASTO OVAJ PRISTUP (shell + wizard) UMJESTO GOTOVOG IMPORTA?
+================================================================
+
+Oracle APEX-ov interni eksport API (wwv_flow_imp) ima nedokumen-
+tirane potpise koji se mijenjaju izmedu verzija. Rucno pisani
+f100.sql export koji dolazi izvan APEX-a skoro je nemoguce
+uskladiti s tocnom verzijom 24.2 bez pristupa realnoj instanci.
+
+Create Page Wizard generira kod koji JEST sukladan tvojoj
+instanci 24.2 - aplikacija ce raditi iz prve. Ukupno vrijeme
+izgradnje: ~30-45 minuta klikanja kroz wizarde.
+
+================================================================
+RJESAVANJE PROBLEMA KOD IMPORTA
+================================================================
+
+Problem: ORA-00001: unique constraint WWV_FLOW_FLOW_PK violated
+Uzrok:   Ranije pokusan import je ostavio aplikaciju u workspaceu.
+Rjesenje:
+  A) App Builder > pronadi postojecu "Faktura" aplikaciju
+     > Edit Application Properties > Delete Application
+     Zatim re-importiraj f100.sql
+  B) Ili na Import stranici promijeni Application ID (npr. 150)
+     i Alias (npr. FAKTURA2) prije instalacije.
+
+Problem: p_alias => '<broj>' umjesto 'FAKTURA'
+Uzrok:   Preprocessor supstituira literal prema postojecoj app-i
+         s istim aliasom u workspaceu.
+Rjesenje: Obrisati staru Faktura app ili promijeniti alias u f100.sql.
+
+Problem: Graf / IR ne prikazuje podatke
+Rjesenje: Provjeri da su 01_schema.sql i 02_seed_data.sql
+         uspjesno pokrenuti (SELECT COUNT(*) FROM r1_racun
+         treba vratiti 6).
+
+================================================================
+STRUKTURA DATOTEKA
+================================================================
+
+oracle/
+  01_schema.sql     - DDL (tablice, indeksi, viewovi)
+  02_seed_data.sql  - Testni podaci
+  03_ords_api.sql   - ORDS REST API (opcionalno)
+  f100.sql          - Minimalni APEX shell (app + auth + Page 0/1)
+  upute.txt         - Ove upute
